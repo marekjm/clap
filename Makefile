@@ -1,6 +1,6 @@
 PYTHONVERSION=`python3 -c 'import sys; print("{}.{}".format(sys.version_info.major, sys.version_info.minor))'`
 
-.PHONY: tests tests-python2
+.PHONY: tests tests-python2 test-sdist
 
 version:
 	@echo "$(PYTHONVERSION)"
@@ -28,6 +28,13 @@ test:
 
 test-builder:
 	python3 ./tests/clap/buildertests.py --catch --failfast --verbose 
+
+test-sdist:
+	@set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	python3 setup.py egg_info --egg-base "$$tmp" sdist --dist-dir "$$tmp"; \
+	mkdir "$$tmp/unpacked"; \
+	tar -xzf "$$tmp"/*.tar.gz -C "$$tmp/unpacked"; \
+	(cd "$$tmp"/unpacked/* && python3 setup.py egg_info)
 
 test-example-ui-run:
 	python3 ./examples/nested.py > /dev/null
